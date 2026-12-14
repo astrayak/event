@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>INTERA · Tayangkan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./stage.css" />
+  </head>
+  <body class="idle">
+    <canvas id="venue"></canvas>
+
+    <div id="overlay" class="overlay hidden">
+      <img id="ov-slide" class="ov-slide hidden" alt="" />
+      <img id="ov-image" class="ov-image hidden" alt="" />
+      <div id="ov-text" class="ov-text hidden">
+        <h1 id="ov-title"></h1>
+        <p id="ov-sub"></p>
+      </div>
+      <span id="ov-count" class="ov-count hidden"></span>
+    </div>
+
+    <div id="big-count" class="big-count hidden">
+      <p class="bc-raise">Angkat layar HP ke atas</p>
+      <div id="bc-number" class="bc-number">5</div>
+      <p class="bc-sub">Lampu segera menyala</p>
+    </div>
+
+    <div id="bar" class="bar">
+      <span id="room">Room</span>
+      <span id="count">0 tamu</span>
+      <button id="fs" type="button">Layar penuh (F)</button>
+    </div>
+
+    <p id="hint" class="hint">Tekan F untuk layar penuh. Esc untuk keluar.</p>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./stage.js"></script>
+  </body>
+</html>
