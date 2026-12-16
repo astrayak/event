@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LUMORA · Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./dashboard.css" />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="./">LUMORA</a>
+      <span class="room" id="session-code">Belum ada room</span>
+      <span id="live-status" class="live-status" aria-live="polite">
+        <i></i><span id="live-text">Siap</span>
+      </span>
+      <div class="session-tools">
+        <select id="session-select" aria-label="Room"><option value="">Pilih room…</option></select>
+        <form id="new-session-form">
+          <input id="session-name" type="text" placeholder="Nama acara" maxlength="80" />
+          <button type="submit" class="pill-btn">Buat room</button>
+        </form>
+      </div>
+      <span class="who">
+        <b id="admin-name">admin</b>
+        <button id="logout" class="mini" type="button">Keluar</button>
+      </span>
+      <button id="stop-button" class="stop" type="button">EMERGENCY STOP</button>
+    </header>
+
+    <main>
+      <div class="stage">
+        <section class="venue">
+          <canvas id="venue"></canvas>
+          <div id="stage-empty" class="stage-empty">
+            <span class="empty-brand">LUMORA</span>
+            <h2>Belum ada room</h2>
+            <p>Buat room untuk mendapat QR tamu, kursi, dan panggung.</p>
+            <button id="stage-create" class="go" type="button">Buat room pertama</button>
+          </div>
+          <div id="dash-overlay" class="dash-overlay hidden">
+            <img id="dash-slide" class="dash-media hidden" alt="" />
+            <div id="dash-text" class="dash-text hidden">
+              <h2 id="dash-title"></h2>
+              <p id="dash-sub"></p>
+            </div>
+            <span id="dash-count" class="dash-count hidden"></span>
+          </div>
+        </section>
+      </div>
+
+      <nav class="tabs" id="tabs">
+        <button type="button" data-tab="stage" class="on">Panggung</button>
+        <button type="button" data-tab="guests">Tamu</button>
+        <button type="button" data-tab="seats">Kursi</button>
+        <button type="button" data-tab="lights">Lampu</button>
+        <button type="button" data-tab="launch">Luncurkan</button>
+        <button type="button" data-tab="cast">Tayangkan</button>
+        <button type="button" data-tab="settings">Pengaturan</button>
+      </nav>
+
+      <aside>
+        <section class="card panel" data-panel="stage">
+          <h2>Panggung</h2>
+          <div class="stats">
+            <div><b id="stage-guests">0</b><span>tamu</span></div>
+            <div><b id="stage-seats">0</b><span>kursi terisi</span></div>
+            <div><b id="stage-faces">0</b><span>wajah siap</span></div>
+          </div>
+          <p class="hint" id="stage-status">Lampu mati. Tekan Nyalakan lampu untuk mulai.</p>
+          <div class="row">
+            <button id="quick-lights-on" class="go" type="button">Nyalakan lampu</button>
+            <button id="quick-launch" class="ghost" type="button">Luncurkan wajah</button>
+            <button id="quick-stop" class="ghost" type="button">Matikan</button>
+          </div>
+          <p class="hint">
+            Saat lampu mati, panggung menampilkan wajah para tamu. Saat lampu menyala,
+            panggung menampilkan lampu kursi. Teks hitungan muncul sebelum lampu menyala.
+          </p>
+        </section>
+
+        <section class="card panel" data-panel="guests" hidden>
+          <h2>Tamu</h2>
+          <div class="join">
+            <img id="qr-img" class="qr" alt="QR join" width="96" height="96" />
+            <div>
+              <p>Scan QR, lalu tekan <b>Mulai jadi lampu</b>. Kamera hanya dipakai untuk foto opsional.</p>
+              <div class="count"><b id="device-count">0/0</b> HP</div>
+              <button id="copy-url" class="copy" type="button">Salin link tamu</button>
+              <p class="hint">Tamu cukup scan QR. Link salinan sudah berisi kode room.</p>
+            </div>
+          </div>
+          <div id="faces" class="faces"><p class="hint">Belum ada wajah. Minta peserta tekan LAUNCH.</p></div>
+          <ul id="guest-list" class="guest-list"><li class="empty">Belum ada tamu.</li></ul>
+        </section>
+
+        <section class="card panel" data-panel="seats" hidden>
+          <h2>Kursi</h2>
+          <div class="count"><b id="seat-count">0</b>/ <span id="seat-capacity">20</span> kursi terisi</div>
+          <h3>Struktur kursi</h3>
+          <p class="hint">
+            Tambah kursi sendiri: ubah nama baris, tekan <b>+</b> untuk menambah
+            kursi dan <b>−</b> untuk mengurangi. Perubahan langsung disimpan.
+          </p>
+          <div id="seat-editor" class="seat-editor"></div>
+          <div class="row">
+            <button id="seat-add-row" type="button">Tambah baris</button>
+            <button id="seat-rows-auto" class="ghost" type="button">Kosongkan (otomatis)</button>
+          </div>
+          <details class="quick-seats">
+            <summary>Tulis cepat (nama baris + jumlah)</summary>
+            <textarea id="seat-rows-input" rows="5" spellcheck="false" placeholder="VIP 8&#10;A 12&#10;B 12"></textarea>
+            <div class="row">
+              <button id="save-seat-rows" type="button">Simpan tulisan</button>
+            </div>
+          </details>
+          <h3>Jumlah kursi cepat</h3>
+          <div class="field-row">
+            <div class="field">
+              <label for="capacity-input">Jumlah kursi</label>
+              <input id="capacity-input" type="number" min="1" max="2000" value="20" />
+            </div>
+            <div class="field field-btn">
+              <label>&nbsp;</label>
+              <button id="save-capacity" type="button">Simpan kursi</button>
+            </div>
+          </div>
+          <p class="hint" id="seat-layout-hint">Baris × kolom: —</p>
+          <div id="seat-grid" class="seat-grid"></div>
+          <h3>Peta posisi kursi</h3>
+          <p class="hint">
+            Tarik kursi di peta untuk mengatur tempatnya sendiri. Panggung
+            memakai posisi yang sama.
+          </p>
+          <canvas id="seat-map-canvas" class="seat-map-canvas"></canvas>
+          <div class="row">
+            <button id="seat-map-reset" class="ghost small" type="button">Reset posisi kursi</button>
+          </div>
+          <h3>Pindahkan tamu</h3>
+          <div class="field-row">
+            <div class="field">
+              <label for="seat-move-device">Tamu</label>
+              <select id="seat-move-device"><option value="">Pilih tamu…</option></select>
+            </div>
+            <div class="field">
+              <label for="seat-move-number">Kursi nomor</label>
+              <input id="seat-move-number" type="number" min="1" max="2000" value="1" />
+            </div>
+            <div class="field field-btn">
+              <label>&nbsp;</label>
+              <button id="seat-move-button" type="button">Pindahkan</button>
+            </div>
+          </div>
+          <p class="hint">Kalau kursi tujuan terisi, kedua tamu bertukar kursi. Warna lampu ikut kursi baru.</p>
+        </section>
+
+        <section class="card panel" data-panel="lights" hidden>
+          <h2>Lampu</h2>
+          <div class="modes">
+            <button type="button" data-mode="dark"><i style="background:#000;box-shadow:inset 0 0 0 1px #fff3"></i>Mati</button>
+            <button type="button" data-mode="color"><i style="background:conic-gradient(#ff3d6e,#ffb648,#3de0ff,#a66bff,#ff3d6e)"></i>Warna</button>
+            <button type="button" data-mode="seats"><i style="background:conic-gradient(#ee2f2f,#ffd23f,#5ff28a,#3de0ff,#a66bff,#ee2f2f)"></i>Kursi</button>
+            <button type="button" data-mode="candle"><i style="background:radial-gradient(circle at 50% 60%,#fff2b8,#ff9a2a 45%,#3a1a06 75%)"></i>Lilin</button>
+          </div>
+          <div class="sub">
+            <div class="fx">
+              <button type="button" data-fx="solid">Solid</button>
+              <button type="button" data-fx="wave">Wave</button>
+              <button type="button" data-fx="rainbow">Flash</button>
+            </div>
+            <div class="sw" id="swatches">
+              <button type="button" data-color="#ff3d6e" style="background:#ff3d6e" title="#ff3d6e"></button>
+              <button type="button" data-color="#ffb648" style="background:#ffb648" title="#ffb648"></button>
+              <button type="button" data-color="#ffe14a" style="background:#ffe14a" title="#ffe14a"></button>
+              <button type="button" data-color="#3ddc84" style="background:#3ddc84" title="#3ddc84"></button>
+              <button type="button" data-color="#3de0ff" style="background:#3de0ff" title="#3de0ff"></button>
+              <button type="button" data-color="#3d6bff" style="background:#3d6bff" title="#3d6bff"></button>
+              <button type="button" data-color="#a66bff" style="background:#a66bff" title="#a66bff"></button>
+              <button type="button" data-color="#ffffff" style="background:#ffffff" title="#ffffff"></button>
+              <label title="Warna lain">+
+                <input id="pick" type="color" value="#ff3d6e" />
+              </label>
+            </div>
+            <div class="field">
+              <label for="effect-brightness">Kecerahan <span id="brightness-value">60%</span></label>
+              <input id="effect-brightness" type="range" min="5" max="100" value="60" />
+            </div>
+            <div class="upload">
+              <label class="file">Pilih gambar
+                <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp" />
+              </label>
+              <div class="grid-size">
+                <input id="grid-cols" type="number" min="1" max="32" value="8" aria-label="Kolom" />
+                <span>×</span>
+                <input id="grid-rows" type="number" min="1" max="32" value="5" aria-label="Baris" />
+              </div>
+              <button id="use-image" class="ghost small" type="button">Pakai gambar</button>
+            </div>
+            <canvas id="logo-preview" class="logo-preview hidden"></canvas>
+          </div>
+          <div class="row">
+            <button id="lights-on" class="go" type="button">Nyalakan lampu</button>
+            <button id="lights-off" class="ghost" type="button">Matikan</button>
+          </div>
+          <p class="hint" id="lights-status">Lampu mati. Saat dinyalakan, HP menghitung 5 detik dulu.</p>
+          <p class="hint" id="grid-info">Unggah gambar: kursi dan HP akan menyala mengikuti gambar.</p>
+        </section>
+
+        <section class="card panel" data-panel="launch" hidden>
+          <h2>Luncurkan</h2>
+          <p class="hint" id="launch-count">Belum ada wajah. Minta tamu tekan LAUNCH di HP.</p>
+          <button id="launch-faces" class="launch-btn" type="button">LUNCURKAN WAJAH</button>
+          <div class="row">
+            <button id="show-lights" class="ghost" type="button">Kembali ke lampu</button>
+            <button id="launch-both" class="ghost" type="button">Luncurkan + lampu</button>
+          </div>
+          <h3>Posisi wajah di panggung</h3>
+          <div class="sliders">
+            <div class="field">
+              <label for="face-x">Geser kiri-kanan <span id="face-x-value">50%</span></label>
+              <input id="face-x" type="range" min="0" max="100" value="50" />
+            </div>
+            <div class="field">
+              <label for="face-y">Geser atas-bawah <span id="face-y-value">50%</span></label>
+              <input id="face-y" type="range" min="0" max="100" value="50" />
+            </div>
+            <div class="field">
+              <label for="face-size">Ukuran <span id="face-size-value">100%</span></label>
+              <input id="face-size" type="range" min="30" max="160" value="100" />
+            </div>
+            <div class="field">
+              <label for="face-gap">Jarak antar foto <span id="face-gap-value">0%</span></label>
+              <input id="face-gap" type="range" min="0" max="40" value="0" />
+            </div>
+            <div class="field">
+              <label for="face-mode">Susunan</label>
+              <select id="face-mode">
+                <option value="grid">Grid (memenuhi layar)</option>
+                <option value="row">Satu baris</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button id="face-apply" type="button">Terapkan posisi</button>
+            <button id="face-reset" class="ghost" type="button">Kembalikan</button>
+          </div>
+          <h3>Atur foto satu per satu</h3>
+          <p class="hint">
+            Semua foto tampil rapi dalam grid. Tarik foto di bawah untuk memindahkannya,
+            lalu atur ukurannya sendiri.
+          </p>
+          <canvas id="face-canvas" class="face-canvas"></canvas>
+          <div class="field">
+            <label for="face-photo-size">Ukuran foto terpilih <span id="face-photo-size-value">20%</span></label>
+            <input id="face-photo-size" type="range" min="5" max="60" value="20" />
+          </div>
+          <div class="row">
+            <button id="face-photo-reset" class="ghost small" type="button">Kembalikan foto terpilih</button>
+            <button id="face-slots-clear" class="ghost small" type="button">Reset semua posisi foto</button>
+          </div>
+          <p class="hint">
+            Luncurkan menampilkan semua wajah tamu besar di panggung, juga saat lampu
+            menyala. Luncurkan + lampu memulai hitungan 5 detik di HP, lalu lampu
+            mengambil alih panggung. Tombol Kembali ke lampu menutup wajah.
+          </p>
+        </section>
+
+        <section class="card panel" data-panel="cast" hidden>
+          <h2>Tayangkan</h2>
+          <p class="hint">
+            Buka panggung di jendela baru untuk proyektor. Jendela itu hanya berisi
+            panggung, tanpa tombol, jadi aman dilihat penonton.
+          </p>
+          <button id="open-stage" class="launch-btn" type="button">BUKA LAYAR PROYEKTOR</button>
+          <div class="row">
+            <button id="fullscreen-stage" class="ghost" type="button">Layar penuh di halaman ini</button>
+          </div>
+          <p class="hint">
+            Sambungkan kabel proyektor, lalu tarik jendela proyektor ke layar proyektor.
+            Resolusi aman: 1920×1080 atau 1280×720. Tekan F untuk layar penuh, Esc untuk keluar.
+          </p>
+
+          <h3>Teks di proyektor</h3>
+          <div class="field">
+            <label for="cast-title">Judul</label>
+            <input id="cast-title" type="text" maxlength="120" placeholder="Selamat datang" />
+          </div>
+          <div class="field">
+            <label for="cast-subtitle">Subjudul</label>
+            <input id="cast-subtitle" type="text" maxlength="200" placeholder="Acara akan segera dimulai" />
+          </div>
+          <div class="field">
+            <label for="cast-position">Posisi teks</label>
+            <select id="cast-position">
+              <option value="bottom">Bawah</option>
+              <option value="middle">Tengah</option>
+              <option value="top">Atas</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="cast-text-show" type="button">Tampilkan teks</button>
+            <button id="cast-hide" class="ghost" type="button">Sembunyikan</button>
+          </div>
+
+          <h3>Slide / PPT di proyektor</h3>
+          <div class="upload">
+            <label class="file">Pilih PPT atau gambar
+              <input id="slide-file" type="file" accept=".pptx,.ppt,.png,.jpg,.jpeg,.webp" />
+            </label>
+            <button id="slide-upload" class="ghost small" type="button">Unggah &amp; tampilkan</button>
+          </div>
+          <p class="hint" id="slide-info">Belum ada slide. File .pptx dibuka PowerPoint lalu diubah jadi gambar.</p>
+          <div class="row">
+            <button id="slide-prev" class="ghost" type="button">◀ Sebelumnya</button>
+            <button id="slide-show" type="button">Tampilkan slide</button>
+            <button id="slide-next" class="ghost" type="button">Berikutnya ▶</button>
+          </div>
+          <div class="row">
+            <button id="slide-clear" class="ghost small" type="button">Hapus slide</button>
+          </div>
+          <p class="hint" id="cast-status">Tayangan: tidak ada.</p>
+
+          <h3>OBS</h3>
+          <p class="hint">
+            Di OBS: <b>Sources → + → Browser</b>, tempel URL ini, ukuran
+            1920×1080, centang <b>Shutdown source when not visible</b>.
+          </p>
+          <input id="obs-url" type="text" readonly />
+          <label class="check"><input id="obs-transparent" type="checkbox" /> Latar belakang transparan (tanpa kota)</label>
+          <div class="row">
+            <button id="copy-obs" type="button">Salin URL OBS</button>
+            <button id="open-obs" class="ghost" type="button">Buka mode OBS</button>
+          </div>
+        </section>
+
+        <section class="card panel wide" data-panel="settings" hidden>
+          <h2>Pengaturan</h2>
+          <div class="more-grid">
+            <section>
+              <h3>Room</h3>
+              <p class="hint">Room yang tidak dipakai lagi bisa dihapus permanen, termasuk slide dan foto tamunya.</p>
+              <button id="delete-session" class="danger" type="button">Hapus room ini</button>
+            </section>
+
+            <section>
+              <h3>Efek lanjutan</h3>
+              <div class="field">
+                <label for="visual-type">Efek</label>
+                <select id="visual-type">
+                  <option value="seats">Warna kursi (beda tiap HP)</option>
+                  <option value="solid">Warna solid</option>
+                  <option value="transition">Transisi warna</option>
+                  <option value="flicker">Kedip (aman)</option>
+                  <option value="candle">Lilin</option>
+                  <option value="logo">Logo / gambar</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="effect-color">Warna</label>
+                  <input id="effect-color" type="color" value="#ff3366" />
+                </div>
+                <div class="field">
+                  <label for="effect-color-2">Warna kedua</label>
+                  <input id="effect-color-2" type="color" value="#3366ff" />
+                </div>
+                <div class="field">
+                  <label for="effect-background">Latar</label>
+                  <input id="effect-background" type="color" value="#000000" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="effect-period">Transisi (s)</label>
+                  <input id="effect-period" type="number" min="2" max="30" value="6" />
+                </div>
+                <div class="field">
+                  <label for="effect-hz">Kedip Hz (max 3)</label>
+                  <input id="effect-hz" type="range" min="0.5" max="3" step="0.5" value="1.5" />
+                </div>
+                <div class="field">
+                  <label for="effect-duration">Durasi (s, 0 = terus)</label>
+                  <input id="effect-duration" type="number" min="0" max="3600" value="0" />
+                </div>
+              </div>
+              <div class="row">
+                <button id="apply-effect" type="button">Nyalakan efek</button>
+                <button id="reset-effect" type="button" class="ghost">Kembali gelap</button>
+              </div>
+            </section>
+
+            <section>
+              <h3>Pemetaan HP</h3>
+              <div class="row">
+                <button id="ident-start" type="button">Mulai identifikasi</button>
+                <button id="ident-stop" type="button" class="ghost">Stop</button>
+              </div>
+              <p class="hint" id="ident-hint">Setiap HP menampilkan warna unik. Kamera mencocokkannya dengan HP.</p>
+              <ul id="device-list" class="device-list"><li class="empty">Belum ada HP.</li></ul>
+              <div class="row">
+                <button id="clear-positions" type="button" class="ghost small">Hapus posisi</button>
+              </div>
+            </section>
+
+            <section>
+              <h3>Kamera panggung</h3>
+              <div class="camera-wrap" id="camera-wrap">
+                <img id="camera-img" alt="" />
+                <canvas id="calib-overlay" class="overlay"></canvas>
+                <div id="camera-offline" class="camera-offline">
+                  Kamera mati.<br />
+                  Jalankan <code>python computer-vision/main.py</code>.
+                </div>
+              </div>
+              <div class="row">
+                <button id="calib-start" type="button">Kalibrasi 4 sudut</button>
+                <button id="calib-clear" type="button" class="ghost">Reset kalibrasi</button>
+              </div>
+              <p class="hint" id="calib-hint">Klik empat sudut area penonton di video: kiri atas, kanan atas, kanan bawah, kiri bawah.</p>
+
+              <h3>Kamera web langsung</h3>
+              <video id="webcam" class="webcam" playsinline muted autoplay></video>
+              <div class="row">
+                <button id="webcam-start" type="button">Pakai kamera web</button>
+                <button id="webcam-stop" type="button" class="ghost">Stop kamera</button>
+              </div>
+              <p class="hint" id="webcam-hint">
+                Kamera web membaca warna unik tiap HP, lalu menaruh tamu di kursi
+                secara otomatis. Tekan Pakai kamera web, lalu Mulai identifikasi.
+              </p>
+            </section>
+
+            <section>
+              <h3>Peta &amp; preview</h3>
+              <canvas id="map-canvas" class="map"></canvas>
+              <p class="hint" id="map-hint">Pilih HP di daftar, lalu klik peta untuk menaruhnya.</p>
+              <canvas id="preview-canvas" class="preview"></canvas>
+            </section>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./dashboard.js"></script>
+  </body>
+</html>

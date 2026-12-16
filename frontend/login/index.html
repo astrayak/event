@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07060b" />
+    <title>LUMORA · Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./login.css" />
+  </head>
+  <body>
+    <main class="card">
+      <a class="logo" href="/">LUMORA</a>
+      <h1>Masuk admin</h1>
+      <p class="hint">Hanya admin yang bisa membuka dashboard dan mengatur acara.</p>
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit" id="submit">Masuk</button>
+      </form>
+      <p id="error" class="error"></p>
+      <p class="hint small">
+        Akun admin pertama dibuat otomatis saat server jalan. Username dan password ada di
+        <code>database/admin-login.txt</code>.
+      </p>
+    </main>
+    <script type="module" src="./login.js"></script>
+  </body>
+</html>

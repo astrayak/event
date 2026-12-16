@@ -1,0 +1,437 @@
+:root {
+  color-scheme: dark;
+  --bg: #050408;
+  --card: #110f18;
+  --line: rgba(255, 255, 255, 0.12);
+  --ink: #f2eff8;
+  --dim: #9a96a8;
+  --hot: #ff3d6e;
+  --sun: #ffb648;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  transition: background-color 0.25s linear;
+  z-index: 0;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  font-size: 13px;
+  background: linear-gradient(90deg, #ff3d6e, #ffb648, #3de0ff, #a66bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------- join */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 24px;
+  background: radial-gradient(circle at 30% 15%, #1a1030, #050408 65%);
+}
+
+.panel h1 {
+  font-size: 24px;
+  margin-top: 6px;
+}
+
+.hint {
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.panel form {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.panel input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 14px;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.panel button {
+  border: 0;
+  border-radius: 999px;
+  padding: 14px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  color: #120a06;
+  background: linear-gradient(90deg, #ff3d6e, #ffb648);
+}
+
+.error {
+  color: #ff9aa8;
+  font-size: 14px;
+  min-height: 18px;
+  margin-top: 8px;
+}
+
+/* ----------------------------------------------------------------- launch */
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(52px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 0%, #191028, #050408 70%);
+}
+
+.launch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.seat {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+
+.cam-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0b0912;
+}
+
+.cam-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.cam-off {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lead {
+  text-align: center;
+  font-size: 15px;
+  color: var(--dim);
+}
+
+.primary {
+  border: 0;
+  border-radius: 999px;
+  padding: 18px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.12em;
+  color: #120a06;
+  background: linear-gradient(90deg, #ff3d6e, #ffb648);
+}
+
+.primary:disabled {
+  opacity: 0.55;
+}
+
+.status {
+  text-align: center;
+  font-size: 13px;
+  color: var(--dim);
+  min-height: 18px;
+}
+
+/* -------------------------------------------------------------- countdown */
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(5, 4, 8, 0.94);
+  backdrop-filter: blur(4px);
+}
+
+.countdown .raise {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.countdown .count {
+  font-size: clamp(96px, 42vw, 180px);
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffb648, #ff3d6e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.countdown .sub {
+  color: var(--dim);
+  font-size: 14px;
+}
+
+/* -------------------------------------------------------------------- hud */
+.hud {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+#status-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #555;
+  flex: none;
+}
+
+.dot.online {
+  background: #3ddc84;
+}
+
+.dot.offline {
+  background: #ff3d6e;
+}
+
+.device {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+.mini {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 11px;
+}
+
+.mini + .mini {
+  margin-left: 0;
+}
+
+/* --------------------------------------------------------------- standby */
+.standby {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.standby p {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------- start overlay */
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 20%, #1d1330, #050408 70%);
+}
+
+.start-card {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  max-width: 340px;
+}
+
+.start-card h2 {
+  font-size: 25px;
+  margin-top: 6px;
+}
+
+.start-card p {
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.start-card button {
+  margin-top: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 16px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  color: #120a06;
+  background: linear-gradient(90deg, #ff3d6e, #ffb648);
+}
+
+.scan-hint {
+  color: #ffb648;
+}
+
+/* A phone screen: big tap areas, no accidental zoom, safe areas respected. */
+body {
+  touch-action: manipulation;
+}
+
+.panel {
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.primary,
+.start-card button,
+.panel button {
+  min-height: 56px;
+}
+
+.mini {
+  min-height: 32px;
+  padding: 8px 12px;
+}
+
+/* Short screens (small phones): keep the LAUNCH button in view. */
+@media (max-height: 680px) {
+  .launch {
+    gap: 8px;
+    padding: calc(44px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+  }
+  .lead {
+    font-size: 13px;
+  }
+  .primary {
+    padding: 14px;
+    font-size: 17px;
+  }
+  .cam-wrap {
+    border-radius: 18px;
+  }
+}
+
+/* Sideways phone: camera on the left, LAUNCH on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .launch {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    gap: 8px 14px;
+    align-items: center;
+  }
+  .launch-head {
+    grid-column: 1 / -1;
+  }
+  .cam-wrap {
+    grid-column: 1;
+    grid-row: 2 / 5;
+    height: 100%;
+  }
+  .lead,
+  .launch .primary,
+  .launch .status {
+    grid-column: 2;
+  }
+}
+
+/* Very small width (older phones). */
+@media (max-width: 360px) {
+  .start-card h2 {
+    font-size: 21px;
+  }
+  .start-card p {
+    font-size: 13px;
+  }
+  .countdown .raise {
+    font-size: 18px;
+  }
+}

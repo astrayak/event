@@ -1,0 +1,21 @@
+{
+  "name": "lumora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LUMORA - audience screens as one large display, with camera based phone mapping",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/index.js",
+    "dev": "node --watch backend/index.js",
+    "test": "node tests/core.test.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

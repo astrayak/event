@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>LUMORA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./audience.css" />
+  </head>
+  <body>
+    <div id="screen" class="screen"></div>
+
+    <section id="join" class="panel hidden">
+      <span class="brand">LUMORA</span>
+      <h1>Scan QR</h1>
+      <p class="hint">Buka QR code di layar panggung, lalu arahkan kamera HP ke QR itu.</p>
+      <p id="join-error" class="error"></p>
+    </section>
+
+    <section id="launch-view" class="launch hidden">
+      <div class="launch-head">
+        <span class="brand">LUMORA</span>
+        <span id="seat-label" class="seat">Kursi —</span>
+      </div>
+      <div class="cam-wrap">
+        <video id="camera" playsinline muted autoplay></video>
+        <div id="cam-off" class="cam-off hidden">Kamera tidak aktif. Kamu tetap bisa Launch.</div>
+      </div>
+      <p class="lead">Wajahmu akan tampil di layar besar.</p>
+      <button id="launch-button" class="primary" type="button">LAUNCH</button>
+      <p id="launch-status" class="status">Tekan Launch saat kamu siap.</p>
+    </section>
+
+    <div id="standby" class="standby hidden">
+      <span class="brand">LUMORA</span>
+      <p>Menunggu lampu dinyalakan…</p>
+    </div>
+
+    <div id="countdown" class="countdown hidden">
+      <p class="raise">Angkat layar HP ke atas</p>
+      <div id="count-number" class="count">5</div>
+      <p class="sub">Lampu segera menyala</p>
+    </div>
+
+    <div id="hud" class="hud hidden">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">Menghubungkan…</span>
+      <span id="device-label" class="device"></span>
+      <button id="retake" class="mini hidden" type="button">Foto ulang</button>
+      <button id="fullscreen" class="mini" type="button">Layar penuh</button>
+    </div>
+
+    <div id="start-overlay" class="start-overlay">
+      <div class="start-card">
+        <span class="brand">LUMORA</span>
+        <h2>Jadi bagian dari layar</h2>
+        <p>HP-mu langsung jadi lampu di panggung. Mau wajahmu ikut tampil? Tekan <b>Ambil foto</b> setelah masuk.</p>
+        <p id="scan-hint" class="scan-hint hidden">Scan QR dari layar panggung untuk mulai.</p>
+        <button id="start-button" type="button">Mulai jadi lampu</button>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./audience.js"></script>
+  </body>
+</html>

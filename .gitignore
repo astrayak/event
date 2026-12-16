@@ -1,0 +1,17 @@
+node_modules/
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+.DS_Store
+database/admins.json
+database/admin-login.txt
+database/.secret
+database/sessions.json
+database/slides/
+
+Add-Content .gitignore "`n.cloud-attachments/`n.freebuff/"
+.cloud-attachments/
+.freebuff/
